@@ -2,8 +2,8 @@
 # Optyk SARIF upload: turn SARIF files into rows (sarif_rows.py, columns in record-schema.json) and
 # write them to an Opteryx dataset.
 #
-# The upload half is Optyk Fides' save.sh (mabel-dev/optyk-fides), itself from Firebreak's
-# lib/save.sh (mabel-dev/firebreak). A fix to the token exchange or the Upload API calls in one
+# The upload half is Optyk Fides' save.sh (mabel-dev/optyk-fides), itself from Optyk CVE Gate's
+# lib/save.sh (mabel-dev/optyk-cve-gate). A fix to the token exchange or the Upload API calls in one
 # almost certainly belongs in the others too.
 #
 # Environment:
