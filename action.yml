@@ -1,0 +1,80 @@
+name: 'Optyk SARIF Upload'
+# The Marketplace refuses a description over 125 characters.
+description: 'Save any scanner''s SARIF results to an Opteryx dataset, one row per finding. No stored secret.'
+author: 'mabel-dev'
+branding:
+  icon: 'upload-cloud'
+  color: 'red'
+
+inputs:
+  sarif-file:
+    description: >-
+      The SARIF to save: a file, or a directory searched for *.sarif files. Several, one per line.
+      Relative paths are resolved against GITHUB_WORKSPACE.
+    required: true
+  save-to:
+    description: >-
+      Where the rows go, as WORKSPACE.COLLECTION.DATASET: one row per result, with the columns in
+      record-schema.json. The dataset is created on the first upload and appended to after that;
+      the collection must already exist. Authenticates with the job's GitHub OIDC token, so the
+      job needs `permissions: id-token: write` and the repository must be registered as a
+      federated credential on an Opteryx client.
+    required: true
+  save-as:
+    description: >-
+      The Opteryx client to save as. Optional, but set it when your organization is bound as a
+      whole: only that client's bindings are then considered.
+    required: false
+    default: ''
+  category:
+    description: >-
+      A label saved in every row's category column, to tell uploads apart when one dataset holds
+      several scanners or configurations, such as `semgrep-ci` or `bandit-nightly`.
+    required: false
+    default: ''
+  source-root:
+    description: >-
+      Absolute paths in the SARIF are saved relative to this directory. Defaults to
+      GITHUB_WORKSPACE, which is right unless the scanner ran in a container that mounted the
+      code somewhere else.
+    required: false
+    default: ''
+  fail-on-error:
+    description: >-
+      Fail the step if the rows were not saved. Off by default: an Opteryx outage or a missing
+      grant is a warning annotation and saved=false, and the job's own result stands.
+    required: false
+    default: 'false'
+
+outputs:
+  saved:
+    description: 'true if the rows were committed to the dataset, false if not (the job summary says why).'
+    value: ${{ steps.upload.outputs.saved }}
+  rows:
+    description: 'How many rows the SARIF produced.'
+    value: ${{ steps.upload.outputs.rows }}
+
+runs:
+  using: 'composite'
+  steps:
+    # Only curl, jq and the runner's own Python (standard library) are used, so nothing is
+    # installed into the caller's job and their interpreter is left alone.
+    - name: Upload SARIF to Opteryx
+      id: upload
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/upload.sh"
+      env:
+        # Inputs arrive as env vars, not template interpolation, so a path with a quote in it
+        # cannot break out of the command.
+        OPTYK_SARIF: ${{ inputs.sarif-file }}
+        OPTYK_SAVE_TO: ${{ inputs.save-to }}
+        OPTYK_SAVE_AS: ${{ inputs.save-as }}
+        OPTYK_CATEGORY: ${{ inputs.category }}
+        OPTYK_SOURCE_ROOT: ${{ inputs.source-root }}
+
+    - name: Fail if not saved
+      if: ${{ inputs.fail-on-error == 'true' && steps.upload.outputs.saved != 'true' }}
+      shell: bash
+      run: |
+        echo "::error title=Optyk SARIF: not saved::The SARIF was not saved; the job summary says why"
+        exit 1

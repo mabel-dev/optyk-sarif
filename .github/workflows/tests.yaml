@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  - push
+  - pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Converter and upload tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # No setup-python: the action runs on the runner's own Python, so that is what is tested.
+      - name: SARIF to rows
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Upload
+        # upload.sh against a mock of GitHub's OIDC endpoint, Opteryx's token exchange and the
+        # Upload API: every failure must exit 0 and say why the rows were not saved.
+        run: bash tests/upload.sh

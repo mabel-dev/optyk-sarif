@@ -1,0 +1,88 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "invocations": [{"executionSuccessful": true, "toolExecutionNotifications": []}],
+      "results": [
+        {
+          "fingerprints": {"matchBasedId/v1": "1f6c3e0a9b2d4c5e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b_0"},
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {"uri": "app/db.py", "uriBaseId": "%SRCROOT%"},
+                "region": {"endColumn": 52, "endLine": 14, "snippet": {"text": "    cursor.execute(\"SELECT * FROM users WHERE id=\" + uid)"}, "startColumn": 5, "startLine": 14}
+              }
+            }
+          ],
+          "message": {"text": "Detected string concatenation with a non-literal variable in a SQL query."},
+          "properties": {},
+          "ruleId": "python.lang.security.audit.formatted-sql-query.formatted-sql-query"
+        },
+        {
+          "fingerprints": {"matchBasedId/v1": "requires login"},
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {"uri": "app/run.py", "uriBaseId": "%SRCROOT%"},
+                "region": {"endColumn": 40, "endLine": 8, "snippet": {"text": "subprocess.call(cmd, shell=True)"}, "startColumn": 1, "startLine": 8}
+              }
+            }
+          ],
+          "message": {"text": "Found 'subprocess' function 'call' with 'shell=True'."},
+          "properties": {},
+          "ruleId": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true"
+        },
+        {
+          "fingerprints": {"matchBasedId/v1": "requires login"},
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {"uri": "app/run.py", "uriBaseId": "%SRCROOT%"},
+                "region": {"endColumn": 40, "endLine": 20, "snippet": {"text": "subprocess.call(cmd, shell=True)"}, "startColumn": 1, "startLine": 20}
+              }
+            }
+          ],
+          "message": {"text": "Found 'subprocess' function 'call' with 'shell=True'."},
+          "properties": {},
+          "ruleId": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+          "suppressions": [{"kind": "inSource"}]
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Semgrep OSS",
+          "semanticVersion": "1.98.0",
+          "rules": [
+            {
+              "defaultConfiguration": {"level": "error"},
+              "fullDescription": {"text": "Detected SQL statement that is tainted by a user-controlled variable."},
+              "help": {"markdown": "...", "text": "..."},
+              "helpUri": "https://semgrep.dev/r/python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+              "id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+              "name": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+              "properties": {
+                "precision": "very-high",
+                "security-severity": "7.5",
+                "tags": ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')", "LOW CONFIDENCE", "OWASP-A01:2017 - Injection", "OWASP-A03:2021 - Injection", "security"]
+              },
+              "shortDescription": {"text": "Semgrep Finding: python.lang.security.audit.formatted-sql-query.formatted-sql-query"}
+            },
+            {
+              "defaultConfiguration": {"level": "warning"},
+              "fullDescription": {"text": "Found 'subprocess' function with 'shell=True'."},
+              "helpUri": "https://semgrep.dev/r/python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+              "id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+              "name": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+              "properties": {
+                "precision": "very-high",
+                "tags": ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')", "HIGH CONFIDENCE", "security"]
+              },
+              "shortDescription": {"text": "Semgrep Finding: python.lang.security.audit.subprocess-shell-true.subprocess-shell-true"}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
